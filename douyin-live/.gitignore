@@ -1,0 +1,9 @@
+# 运行期数据：三个 Chromium profile（含抖音登录 cookie）、TTS 音频、日志、会话报告、安装包
+state/
+
+node_modules/
+
+# 本地配置含直播间 ID 与本机路径，用 config.example.json 代替
+config.json
+
+*.log

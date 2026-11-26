@@ -1,0 +1,9 @@
+{
+  "name": "dafeiyu-douyin",
+  "private": true,
+  "type": "module",
+  "description": "抖音网页端只读采集与 QQ 发图工具",
+  "dependencies": {
+    "playwright-core": "^1.65.1"
+  }
+}

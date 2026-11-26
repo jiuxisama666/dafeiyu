@@ -1,0 +1,9 @@
+# 运行期数据：浏览器 profile（含抖音登录 cookie）、截图、抓取结果、日志
+state/
+
+node_modules/
+
+# 本地凭据，严禁入库
+.onebot-token
+
+*.log

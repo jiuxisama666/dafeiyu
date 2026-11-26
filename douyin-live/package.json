@@ -1,0 +1,9 @@
+{
+  "name": "dafeiyu-douyin-live",
+  "private": true,
+  "type": "module",
+  "description": "抖音自动直播：读弹幕 + AI 语音回复 + 直播画面页（不发文字弹幕）",
+  "dependencies": {
+    "msedge-tts": "^2.1.1"
+  }
+}

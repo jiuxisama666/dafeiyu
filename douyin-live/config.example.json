@@ -1,0 +1,62 @@
+{
+  "roomId": "",
+  "account": {
+    "mainNickname": ""
+  },
+  "scene": {
+    "port": 8791,
+    "width": 1280,
+    "height": 720
+  },
+  "brain": {
+    "provider": "auto",
+    "baseURL": "",
+    "apiKey": "",
+    "model": "",
+    "maxReplyChars": 20,
+    "contextDanmaku": 12,
+    "temperature": 0.9
+  },
+  "voice": {
+    "enabled": true,
+    "fallbackWindowsTts": true,
+    "edgeVoice": "zh-CN-XiaoyiNeural",
+    "playback": "ffplay"
+  },
+  "cadence": {
+    "cooldownSec": 8,
+    "maxPerHour": 60,
+    "minTextLength": 2,
+    "maxTextLength": 60,
+    "ignorePatterns": "^(来了|来了来了|欢迎|主播好|点关注|关注了|刚来|第一|1|666|6666|\\d+)$"
+  },
+  "content": {
+    "opening": true,
+    "welcome": {
+      "enabled": true,
+      "cooldownSec": 30,
+      "maxPerHour": 10
+    },
+    "idleTalk": {
+      "enabled": true,
+      "idleSec": 180,
+      "maxPerHour": 12
+    },
+    "talent": {
+      "enabled": true,
+      "intervalSec": 240
+    },
+    "knowledge": {
+      "enabled": true,
+      "intervalSec": 900
+    }
+  },
+  "live": {
+    "pollIntervalSec": 15,
+    "downCountExit": 3,
+    "maxHours": 6
+  },
+  "personaPath": "~/.dsh/fish-soul/persona.json",
+  "ttsConfigPath": "~/.dsh/fish-soul-config.json",
+  "credentialsPath": "~/.dsh/.credentials.yaml"
+}

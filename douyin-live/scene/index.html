@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>大肥鱼直播间</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: radial-gradient(120% 120% at 20% 10%, #14306b 0%, #0a1a3f 45%, #061024 100%);
+    color: #eaf2ff;
+    position: relative;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: default;
+  }
+  /* 漂浮气泡装饰 */
+  .bubble { position: absolute; border-radius: 50%; background: rgba(120,180,255,.10); filter: blur(1px); animation: floaty linear infinite; }
+  @keyframes floaty { from { transform: translateY(20px); } to { transform: translateY(-110vh); } }
+
+  .topbar { position: absolute; top: 18px; left: 24px; right: 24px; display: flex; align-items: center; gap: 14px; }
+  .live-dot { width: 12px; height: 12px; border-radius: 50%; background: #ff5c5c; box-shadow: 0 0 10px #ff5c5c; animation: pulse 1.6s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+  .room-title { font-size: 20px; font-weight: 600; text-shadow: 0 2px 8px rgba(0,0,0,.4); }
+  .viewers { font-size: 15px; color: #9db8e8; margin-left: auto; }
+  .clock { font-size: 14px; color: #9db8e8; margin-left: 16px; }
+  .program-card { background: rgba(10,25,58,.62); border: 1px solid rgba(120,170,255,.22); border-radius: 10px; padding: 5px 10px; font-size: 12px; color: #9db8e8; }
+  .welcome-banner { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); background: rgba(240,248,255,.92); color: #14306b; border-radius: 18px; padding: 6px 18px; font-size: 15px; display: none; z-index: 3; }
+  .game-card { position: absolute; right: 26px; top: 300px; background: rgba(255,214,102,.14); border: 1px solid rgba(255,214,102,.45); color: #ffd966; border-radius: 12px; padding: 8px 14px; font-size: 14px; display: none; }
+  .game-card b { color: #ffe08a; }
+  .dm-empty { background: rgba(10,25,58,.4); border: 1px dashed rgba(120,170,255,.3); border-radius: 12px; padding: 10px 12px; font-size: 13px; color: #8ea9d8; }
+  .school { position: absolute; font-size: 18px; opacity: .3; animation: swimmove linear infinite; pointer-events: none; }
+  @keyframes swimmove { from { transform: translateX(-40px) scaleX(1); } 49% { transform: translateX(105vw) scaleX(1); } 50% { transform: translateX(105vw) scaleX(-1); } to { transform: translateX(-40px) scaleX(-1); } }
+
+  /* 弹幕流水（右侧） */
+  .danmaku-panel { position: absolute; right: 26px; top: 70px; bottom: 210px; width: 300px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
+  .dm { background: rgba(10,25,58,.62); border: 1px solid rgba(120,170,255,.22); border-radius: 12px; padding: 7px 12px; font-size: 15px; max-width: 100%; animation: dmin .3s ease-out; backdrop-filter: blur(2px); }
+  .dm b { color: #8fd0ff; font-weight: 600; margin-right: 6px; }
+  @keyframes dmin { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+
+  /* 鱼形象：真桌宠动画（跟随桌面桌宠实时动作） */
+  .fish-wrap { position: absolute; left: 20px; bottom: 0px; width: 460px; height: 74vh; text-align: center; z-index: 1; }
+  .fish-pos { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); }
+  .fish { height: 66vh; width: auto; max-width: none; object-fit: contain; background: transparent; transition: transform .25s ease; }
+  video.fish::-webkit-media-controls { display: none !important; }
+  .fish.speaking { animation: fishbob .5s ease-in-out infinite alternate; filter: drop-shadow(0 0 18px rgba(130,190,255,.65)); }
+  .pet-say { position: absolute; left: 50%; transform: translateX(-50%); bottom: calc(100% + 14px); background: rgba(240,248,255,.94); color: #14306b; border-radius: 12px; padding: 8px 12px; font-size: 14px; white-space: normal; width: max-content; max-width: 260px; text-align: center; box-shadow: 0 4px 14px rgba(0,0,0,.25); display: none; }
+  .pet-say img { max-width: 240px; max-height: 200px; display: block; margin: 0 auto 4px; border-radius: 8px; }
+  .pet-say::after { content: ''; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); border: 8px solid transparent; border-top-color: rgba(240,248,255,.94); border-bottom: none; }
+  @keyframes fishbob { from { transform: translateY(0) scale(1); } to { transform: translateY(-8px) scale(1.02); } }
+  .fish-name { display: none; }
+
+  /* 说话字幕：鱼形象右侧 */
+  .subtitle-box { position: absolute; left: 500px; right: 356px; bottom: 78px; min-height: 74px; z-index: 2; display: none; }
+  .subtitle-box.show { display: block; }
+  .subtitle { display: inline-block; background: rgba(6,16,38,.78); border: 1px solid rgba(130,185,255,.35); border-radius: 16px; padding: 14px 22px; font-size: 30px; line-height: 1.45; max-width: 100%; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+  .subtitle .who { color: #8fd0ff; font-weight: 700; margin-right: 10px; }
+  .hint { color: #7f97c4; font-size: 15px; }
+  .offline { color: #ffb3b3; }
+
+  .footer { display: none; }
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="program-card">📺 节目单：弹幕聊天 · 才艺表演 · 冷知识 · 猜数字</div>
+    <div class="clock" id="clock"></div>
+  </div>
+  <div class="welcome-banner" id="welcomeBanner"></div>
+  <div class="game-card" id="gameCard">🎮 猜数字进行中 · 当前范围 <b id="gameRange"></b> · 弹幕直接报数字！</div>
+  <div class="danmaku-panel" id="dmPanel"><div class="dm-empty">💬 弹幕区虚位以待，发条弹幕和鱼聊天～</div></div>
+  <div class="subtitle-box" id="subtitleBox">
+    <div class="subtitle" id="subtitle"></div>
+  </div>
+  <audio id="ttsAudio" preload="auto" style="display:none"></audio>
+  <div class="fish-wrap">
+    <div class="pet-say" id="petSay"></div>
+    <div class="fish-pos"><video class="fish" id="fish" src="/pet/idle.webm" autoplay loop muted playsinline></video></div>
+  </div>
+  <div class="footer" style="display:none"></div>
+
+<script>
+  const dmPanel = document.getElementById('dmPanel');
+  const subtitle = document.getElementById('subtitle');
+  const fish = document.getElementById('fish');
+  const clockEl = document.getElementById('clock');
+  const welcomeBanner = document.getElementById('welcomeBanner');
+  const gameCard = document.getElementById('gameCard');
+  const gameRange = document.getElementById('gameRange');
+  let lastEnterUser = '';
+  let lastEnterAt = 0;
+  let lastCount = -1;
+  let lastPetSay = '';
+  let lastPetSayImg = '';
+  let petSayAt = 0;
+  let lastTtsFile = '';
+  const petSayEl = document.getElementById('petSay');
+  const ttsAudio = document.getElementById('ttsAudio');
+
+  // 装饰气泡
+  for (let i = 0; i < 14; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 8 + Math.random() * 46;
+    b.style.width = b.style.height = size + 'px';
+    b.style.left = Math.random() * 100 + '%';
+    b.style.bottom = -60 - Math.random() * 200 + 'px';
+    b.style.animationDuration = 14 + Math.random() * 22 + 's';
+    b.style.animationDelay = -Math.random() * 30 + 's';
+    document.body.appendChild(b);
+  }
+
+  // 游动的小鱼群装饰
+  for (let i = 0; i < 3; i++) {
+    const f = document.createElement('div');
+    f.className = 'school';
+    f.textContent = ['🐟', '🐠', '🐡'][i % 3];
+    f.style.top = 12 + i * 26 + '%';
+    f.style.fontSize = 14 + i * 5 + 'px';
+    f.style.animationDuration = 20 + i * 8 + 's';
+    f.style.animationDelay = -i * 7 + 's';
+    document.body.appendChild(f);
+  }
+
+ 
+  async function tick() {
+    let s;
+    try {
+      s = await (await fetch('/state')).json();
+    } catch {
+      return;
+    }
+    try {
+      // 直播时长 + 本地时间
+      if (s.startedAt) {
+        const sec = Math.max(0, Math.floor((Date.now() - s.startedAt) / 1000));
+        const hh = String(Math.floor(sec / 3600)).padStart(2, '0');
+        const mm = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+        const ss = String(sec % 60).padStart(2, '0');
+        clockEl.textContent = `⏱ ${hh}:${mm}:${ss}`;
+      } else {
+        clockEl.textContent = '';
+      }
+      clockEl.textContent += (clockEl.textContent ? ' · ' : '') + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+
+      // 欢迎横幅（新观众进入 8 秒）
+      if (s.lastEnter && s.lastEnter.user && Date.now() - s.lastEnter.at < 8000) {
+        if (s.lastEnter.user !== lastEnterUser || Date.now() - lastEnterAt > 8000) {
+          lastEnterUser = s.lastEnter.user;
+          lastEnterAt = Date.now();
+          welcomeBanner.textContent = `欢迎 ${s.lastEnter.user} 进入直播间～`;
+          welcomeBanner.style.display = 'block';
+        }
+      }
+      if (welcomeBanner.style.display === 'block' && Date.now() - lastEnterAt > 8000) {
+        welcomeBanner.style.display = 'none';
+      }
+
+      // 猜数字游戏卡
+      if (s.game && s.game.active) {
+        gameRange.textContent = `${s.game.min} ~ ${s.game.max}`;
+        gameCard.style.display = 'block';
+      } else {
+        gameCard.style.display = 'none';
+      }
+
+      if (Array.isArray(s.danmaku) && s.danmaku.length !== lastCount) {
+        lastCount = s.danmaku.length;
+        dmPanel.innerHTML = '';
+        if (!s.danmaku.length) {
+          const div = document.createElement('div');
+          div.className = 'dm-empty';
+          div.textContent = '💬 弹幕区虚位以待，发条弹幕和鱼聊天～';
+          dmPanel.appendChild(div);
+        }
+        for (const d of s.danmaku.slice(-7)) {
+          const div = document.createElement('div');
+          div.className = 'dm';
+          const b = document.createElement('b');
+          b.textContent = d.user || '观众';
+          div.appendChild(b);
+          div.appendChild(document.createTextNode(d.text));
+          dmPanel.appendChild(div);
+        }
+      }
+
+      // 直播画面里的鱼 = 桌面桌宠的实时镜像：桌宠播什么动画就播什么，桌宠碎碎念就飘什么
+      let wantSrc;
+      if (s.petAnim && s.petAssetBase) {
+        wantSrc = s.petAssetBase + '/' + encodeURIComponent(s.petAnim) + '.webm';
+      } else {
+        wantSrc = s.speaking ? '/pet/happy.webm' : '/pet/idle.webm';
+      }
+      if (fish.dataset.src !== wantSrc) {
+        fish.dataset.src = wantSrc;
+        fish.onerror = () => {
+          if (fish.dataset.src !== '/pet/idle.webm') {
+            fish.dataset.src = '/pet/idle.webm';
+            fish.src = '/pet/idle.webm';
+          }
+        };
+        fish.src = wantSrc;
+        fish.play?.();
+      }
+      // TTS 语音：在场景窗口内播放（伴侣应用音频通道采集）
+      if (s.reloadToken && s.reloadToken !== sessionStorage.lastReloadToken) {
+        sessionStorage.lastReloadToken = String(s.reloadToken);
+        location.reload();
+        return;
+      }
+      if (s.ttsFile && s.ttsFile !== lastTtsFile) {
+        lastTtsFile = s.ttsFile;
+        const report = (playing) => fetch('/tts-status', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ playing }) }).catch(() => {});
+        ttsAudio.src = s.ttsFile;
+        ttsAudio.onplay = () => report(true);
+        ttsAudio.onended = () => report(false);
+        ttsAudio.onerror = () => report(false);
+        ttsAudio.play().catch(() => report(false));
+      }
+      if ((s.petSay || s.petSayImage) && (s.petSay !== lastPetSay || s.petSayImage !== lastPetSayImg)) {
+        lastPetSay = s.petSay || '';
+        lastPetSayImg = s.petSayImage || '';
+        petSayAt = Date.now();
+        petSayEl.innerHTML = '';
+        if (s.petSayImage) {
+          const img = document.createElement('img');
+          img.src = '/memes/' + encodeURIComponent(s.petSayImage) + '.png';
+          img.onerror = () => img.remove();
+          petSayEl.appendChild(img);
+        }
+        if (s.petSay) {
+          const p = document.createElement('div');
+          p.textContent = s.petSay;
+          petSayEl.appendChild(p);
+        }
+        petSayEl.style.display = 'block';
+      }
+      if (petSayEl.style.display === 'block' && Date.now() - petSayAt > 12000) {
+        petSayEl.style.display = 'none';
+      }
+      const sb = document.getElementById('subtitleBox');
+      if (s.speaking && s.subtitle) {
+        sb.classList.add('show');
+        subtitle.innerHTML = '';
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = '小肥鱼';
+        subtitle.appendChild(who);
+        subtitle.appendChild(document.createTextNode(s.subtitle));
+        fish.classList.add('speaking');
+      } else {
+        sb.classList.remove('show');
+        subtitle.innerHTML = '';
+        fish.classList.remove('speaking');
+      }
+    } catch {
+      console.log('[scene] /state 拉取失败，直播模块可能未运行');
+    }
+  }
+  tick();
+  setInterval(tick, 700);
+</script>
+</body>
+</html>

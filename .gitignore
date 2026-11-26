@@ -1,0 +1,6 @@
+# 只发布 douyin 与 douyin-live 两个项目，其余内容不纳入仓库
+/*
+!/douyin/
+!/douyin-live/
+!/.gitignore
+!/README.md
